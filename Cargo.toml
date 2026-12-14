@@ -1,0 +1,14 @@
+[package]
+name = "dynamic-media"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+dioxus = { version = "0.7", features = ["desktop"] }
+mpris = "2.1"
+
+[profile.release]
+opt-level = "z"     # Optimasi ukuran binary sekecil mungkin
+lto = true          # Link-Time Optimization untuk menghapus kode tak terpakai
+codegen-units = 1   # Optimasi maksimal saat build di GitHub Actions
+strip = true        # Buang simbol debug dari binary finals
