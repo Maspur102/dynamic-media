@@ -115,7 +115,7 @@ fn main() {
 }
 
 fn app() -> Element {
-    let mut media = use_signal(MediaState::default);
+    let mut media = use_signal_sync(MediaState::default);
     let mut hovered = use_signal(|| false);
 
     // Polling MPRIS D-Bus setiap 800ms di thread terpisah
