@@ -1,14 +1,17 @@
 [package]
 name = "dynamic-media"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 
 [dependencies]
 dioxus = { version = "0.7", features = ["desktop"] }
 mpris = "2.1"
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
 
 [profile.release]
-opt-level = "z"     # Optimasi ukuran binary sekecil mungkin
-lto = true          # Link-Time Optimization untuk menghapus kode tak terpakai
-codegen-units = 1   # Optimasi maksimal saat build di GitHub Actions
-strip = true        # Buang simbol debug dari binary finals
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
