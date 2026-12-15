@@ -160,7 +160,6 @@ fn fetch_media_state(selected_idx: usize) -> MediaState {
         return MediaState::default();
     };
 
-    // Saring hanya player yang tidak Stopped
     players.retain(|p| {
         p.get_playback_status()
             .map(|s| s != PlaybackStatus::Stopped)
@@ -171,7 +170,6 @@ fn fetch_media_state(selected_idx: usize) -> MediaState {
         return MediaState::default();
     }
 
-    // Prioritaskan player yang sedang Playing jika user belum memilih indeks spesifik
     let idx = if selected_idx < players.len() {
         selected_idx
     } else {
@@ -273,7 +271,6 @@ fn format_time(secs: f64) -> String {
 }
 
 fn main() {
-    // Posisi tengah atas layar 1366x768 (1366 - 440) / 2 = 463, y = 0 menempel ke tepi atas
     let window = WindowBuilder::new()
         .with_title("Dynamic Media")
         .with_decorations(false)
@@ -292,12 +289,11 @@ fn app() -> Element {
     let mut media = use_signal_sync(MediaState::default);
     let mut selected_idx = use_signal_sync(|| 0usize);
     let mut hovered = use_signal(|| false);
-    let mut drawer_mode = use_signal(|| "none"); // "none" | "lyrics" | "history"
+    let mut drawer_mode = use_signal(|| "none");
     let mut lyrics = use_signal_sync(Vec::<LyricLine>::new);
     let mut last_track = use_signal_sync(String::new);
     let mut history_list = use_signal(load_history);
 
-    // Thread background: polling MPRIS + fetch lirik & catat riwayat saat lagu berganti
     use_hook(|| {
         std::thread::spawn(move || loop {
             let idx = *selected_idx.read();
@@ -326,12 +322,11 @@ fn app() -> Element {
         });
     });
 
-// Baris ~329: langsung clone agar lock dilepas & data bebas dipakai
     let current = media.read().clone();
     let player_count = current.player_count;
     let mode = *drawer_mode.read();
+    let is_expanded = current.has_player || *hovered.read() || mode != "none";
 
-    // Ubah tinggi jendela OS secara dinamis agar tidak memblokir klik tab browser di bawahnya
     let target_height = if !is_expanded {
         34.0
     } else if mode != "none" {
@@ -386,7 +381,6 @@ fn app() -> Element {
                     }
                 } else {
                     div { class: "main-row",
-                        // Album art / Thumbnail
                         div { class: "art-box",
                             if let Some(url) = &current.art_url {
                                 img { src: "{url}", class: "art-img" }
@@ -395,7 +389,6 @@ fn app() -> Element {
                             }
                         }
 
-                        // Informasi Judul, Artis, Visualizer & Progress Bar
                         div { class: "meta-box",
                             div { class: "top-meta",
                                 span { class: "player-badge",
@@ -412,7 +405,6 @@ fn app() -> Element {
                                         "⇄ {current.player_index + 1}/{player_count}"
                                     }
                                 }
-                                // Audio Spectrum Visualizer
                                 div { class: if current.is_playing { "viz playing" } else { "viz" },
                                     span {}
                                     span {}
@@ -424,7 +416,6 @@ fn app() -> Element {
                             div { class: "title", "{current.title}" }
                             div { class: "artist", "{current.artist}" }
 
-                            // Seek bar interaktif (klik untuk loncat durasi)
                             div { class: "seek-row",
                                 span { class: "time-txt", "{format_time(current.position_secs)}" }
                                 div {
@@ -442,7 +433,6 @@ fn app() -> Element {
                             }
                         }
 
-                        // Tombol Kontrol Media & Drawer Lirik/Riwayat
                         div { class: "right-panel",
                             div { class: "controls",
                                 button {
@@ -481,7 +471,6 @@ fn app() -> Element {
                         }
                     }
 
-                    // Drawer Tambahan (Lirik Synced / Riwayat Putar)
                     if mode == "lyrics" {
                         div { class: "drawer-box",
                             div { class: "lyric-highlight", "{active_lyric}" }
