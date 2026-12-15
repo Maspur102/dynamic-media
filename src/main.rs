@@ -326,9 +326,10 @@ fn app() -> Element {
         });
     });
 
-    let current = media.read();
+// Baris ~329: langsung clone agar lock dilepas & data bebas dipakai
+    let current = media.read().clone();
+    let player_count = current.player_count;
     let mode = *drawer_mode.read();
-    let is_expanded = current.has_player || *hovered.read() || mode != "none";
 
     // Ubah tinggi jendela OS secara dinamis agar tidak memblokir klik tab browser di bawahnya
     let target_height = if !is_expanded {
@@ -400,15 +401,15 @@ fn app() -> Element {
                                 span { class: "player-badge",
                                     if current.has_player { "{current.player_name}" } else { "STANDBY" }
                                 }
-                                if current.player_count > 1 {
+                                if player_count > 1 {
                                     button {
                                         class: "switch-btn",
                                         title: "Ganti pemutar media aktif",
                                         onclick: move |_| {
-                                            let next = (*selected_idx.read() + 1) % current.player_count;
+                                            let next = (*selected_idx.read() + 1) % player_count;
                                             selected_idx.set(next);
                                         },
-                                        "⇄ {current.player_index + 1}/{current.player_count}"
+                                        "⇄ {current.player_index + 1}/{player_count}"
                                     }
                                 }
                                 // Audio Spectrum Visualizer
